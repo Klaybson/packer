@@ -1,0 +1,20 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US
+  keyboard:
+    layout: us
+  identity:
+    hostname: ubuntu-server
+    username: packer
+    password: "$6$ksIxow1sb/dz/U2h$di82Ke3yJezCAsRjiDO4GTmYLVfnTuMtoPt21VnKBNzPZEJzip2ZHyG.1IHzySiTRLJs5AblUjvZ6LK3NmV70."
+  ssh:
+    install-server: true
+  storage:
+    layout:
+      name: lvm
+  packages:
+    - openssh-server
+#  late-commands:
+#    - curtin in-target --target=/target bash -c "echo 'packer ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/packer && chmod 440 /etc/sudoers.d/packer"
+ssh_pwauth: true

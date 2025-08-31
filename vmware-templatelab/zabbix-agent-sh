@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# Instalação do Zabbix Agent 2
+wget https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu24.04_all.deb
+dpkg -i zabbix-release_latest_7.0+ubuntu24.04_all.deb
+apt update -y
+apt install -y zabbix-agent2
+systemctl enable zabbix-agent2
+
+# Ajustes no arquivo de configuração
+CONFIG=/etc/zabbix/zabbix_agent2.conf
+
+# Comentar linha Hostname=
+sed -i 's/^Hostname=/##Hostname=/' $CONFIG
+
+# Garantir Server=
+grep -q "^Server=" $CONFIG && \
+  sed -i 's|^Server=.*|Server=172.29.0.147|' $CONFIG || \
+  echo "Server=172.29.0.147" >> $CONFIG
+
+# Garantir ServerActive=
+grep -q "^ServerActive=" $CONFIG && \
+  sed -i 's|^ServerActive=.*|ServerActive=172.29.0.147|' $CONFIG || \
+  echo "ServerActive=172.29.0.147" >> $CONFIG
+
+# Garantir HostnameItem=
+grep -q "^HostnameItem=" $CONFIG && \
+  sed -i 's|^HostnameItem=.*|HostnameItem=system.hostname|' $CONFIG || \
+  echo "HostnameItem=system.hostname" >> $CONFIG
+
+# Garantir HostMetadataItem=
+grep -q "^HostMetadataItem=" $CONFIG && \
+  sed -i 's|^HostMetadataItem=.*|HostMetadataItem=system.uname|' $CONFIG || \
+  echo "HostMetadataItem=system.uname" >> $CONFIG
+
+# Reinicia o agente
+systemctl restart zabbix-agent2
+systemctl status zabbix-agent2 --no-pager
